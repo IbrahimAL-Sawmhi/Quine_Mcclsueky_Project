@@ -3,7 +3,7 @@
 # Quine-McCluskey Logic Minimizer
 
 **Course:** CSCE2301 – Digital Design I (Fall 2026) | **Project 1**
-**Team:** [Member 1], [Member 2], [Member 3]
+**Team:** [Ibrahim Nasser], [Anas Hussein], [Member 3]
 
 ## Description
 
