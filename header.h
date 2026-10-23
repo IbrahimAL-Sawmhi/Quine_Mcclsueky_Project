@@ -17,7 +17,7 @@ struct Term {
     
 };
 
-bool parseInput(ifstream& file, int& var_num, string& minterms_line, string& dc_line) {
+bool parseFileInput(ifstream& file, int& var_num, string& minterms_line, string& dc_line) {
 
     string line; 
 
@@ -28,5 +28,34 @@ bool parseInput(ifstream& file, int& var_num, string& minterms_line, string& dc_
         getline(file, minterms_line);
         getline(file, dc_line);
 
+
+}
+
+bool parseLine(char& min_or_max, const string& line, vector<int>& numbers) {
+
+    stringstream ss(line);
+    string token;
+    bool first = true;                 // this determines whether the first term is a minterm or a maxterm
+
+    while (getline(ss, token, ','))
+    {
+
+        if (token.empty())
+            return false;
+
+        char c = token[0];          // c has either 'm' or M' 
+
+        if (first)
+        {
+            min_or_max = c;         // first loop determines whether the line has minterms or maxterms
+            first = false;
+        }
+        else if (c != min_or_max)
+            return false;
+
+        numbers.push_back(stoi(token.substr(1)));       // take the number after the type ie. "m4" and add it to the array of numbers
+    }
+
+    return true;
 
 }
