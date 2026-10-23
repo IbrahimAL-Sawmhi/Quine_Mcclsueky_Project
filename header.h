@@ -17,3 +17,16 @@ struct Term {
     
 };
 
+bool parseInput(ifstream& file, int& var_num, string& minterms_line, string& dc_line) {
+
+    string line; 
+
+    if (!file.is_open()) return false;
+    
+        getline(file, line);
+        int n = stoi(line);
+        getline(file, minterms_line);
+        getline(file, dc_line);
+
+
+}
