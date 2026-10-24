@@ -1,6 +1,2 @@
 # Executables & Build Outputs
-*.exe
-*.o
-qm
-build/
-.vscode/
+.vs/
