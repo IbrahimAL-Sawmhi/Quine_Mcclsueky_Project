@@ -1,74 +1,83 @@
-# CSCE2301-F26-Project1-Group4
+# CSCE 2301 – Digital Design I (Fall 2026)
+## Project 1: Quine-McCluskey Logic Minimizer & Verilog Generator
 
-# Quine–McCluskey Logic Minimizer
+**Team Members:**
+* Ibrahim Nasser Al-Sawmhi (`IbrahimAL-Sawmhi`)
+* Anas Hussein Babutain (`AnasHussein94`)
+* [Member 3 / Unassigned by Course Instructor]
 
-**Course:** CSCE2301 – Digital Design I  
-**Semester:** Fall 2026  
-**Team Members:** Ibrahim Nasser, Anas Hussein, [Member 3]
+---
 
-## Description
+## Project Overview
+This application implements the **Quine-McCluskey (QM) algorithm** in C/C++ to minimize Boolean functions with up to **20 input variables**. The program parses function specifications from a 3-line input text file, validates input boundaries and syntax, generates Prime Implicants (PIs) and Essential Prime Implicants (EPIs), solves the PI table for minimal Sum-of-Products (SOP) expressions, converts the output to NAND-only logic, and generates corresponding Verilog structural modules using Verilog gate primitives.
 
-This project aims to implement the Quine–McCluskey algorithm in C/C++ to minimize Boolean functions.
+---
 
-The program will read a Boolean function from a text file, generate prime implicants, identify essential prime implicants, solve the prime implicant table, and produce a minimized Boolean expression.
+## Implementation Progress & Milestone Status
 
-The project will also include NAND-only conversion and, as a bonus, Verilog code generation using Verilog primitives.
+- [x] **Repo Setup & README:** Canvas group registered and initial repository initialized.
+- [x] **Test Circuits:** Created 5 original test circuits under `tests/` (`test1.txt` through `test5.txt`).
+- [x] **Development Evidence & Parsing Pipeline:**
+  - [x] Robust 3-line input file reader (`parseFileInput`).
+  - [x] Syntax validation and minterm/maxterm prefix checking (`parseLine`).
+  - [x] Variable bound ($1 \le N \le 20$), range ($0 \le T < 2^N$), and duplicate number checking (`checkNums`).
+  - [x] Non-overlap validation between minterms and don't-care terms (`validateNoOverlap`).
+  - [x] Integrated command-line entry point in `src/main.cpp`.
+- [ ] **Semi-Functional QM Implementation (Oct 28th - 30% Target):**
+  - [ ] Hamming weight grouping and bit-wise combining engine (`src/qm.h` / `src/qm.cpp`).
+  - [ ] Prime Implicant (PI) generation and binary string extraction.
+  - [ ] Essential Prime Implicant (EPI) table reduction.
+- [ ] **Full Minimizer & Extras (Nov 7th Target):**
+  - [ ] Minimal SOP solution finder (Petrick's Method / branching solver).
+  - [ ] NAND-only logic conversion.
+  - [ ] Verilog structural module generator using primitives (`nand`, `and`, `or`, `not`).
+  - [ ] Complete final PDF report and interview preparation.
 
-## Input Format
+---
 
-The input file contains three lines:
-
-1. Number of variables.
-2. Minterms (`m`) or maxterms (`M`), separated by commas.
-3. Don't-care terms (`d`), separated by commas.
-
-Example:
-
-```text
-3
-m1,m3,m6,m7
-d0,d5
-```
-
-The program is intended to support functions with 1–20 variables and validate invalid input.
-
-## Planned Features
-
-- [ ] Read and validate input files.
-- [ ] Generate and display all prime implicants.
-- [ ] Identify essential prime implicants and uncovered minterms.
-- [ ] Solve the prime implicant table and display all minimal solutions.
-- [ ] Convert the minimized expression to NAND-only form.
-- [ ] Generate a Verilog module using Verilog primitives (bonus).
-- [ ] Prepare 10 test cases.
-- [ ] Complete the project report.
-
-## Project Structure
+## Input File Format
+The program reads input specifications from a text file containing strictly **3 lines**:
 
 ```text
-├── src/          Source code
-├── tests/        Test cases
-├── report/       Final report (PDF)
-├── README.md     Project overview
-└── readme.txt    Build and usage instructions
+3                 <- Number of variables N (1 to 20)
+m1,m3,m6,m7       <- Minterms (m) OR Maxterms (M), comma-separated
+d0,d5             <- Don't-care terms (d), comma-separated
 ```
+## Repository Structure
+.
+├── src/                  # Active C++ source code
+│   ├── main.cpp          # Command-line entry point & parser integration
+│   ├── parser.h          # Data structures & parser function prototypes
+│   └── parser.cpp        # File parsing & validation logic
+├── tests/                # Custom test cases (test1.txt to test5.txt)
+├── docs/                 # Documentation & Final PDF Report (upcoming)
+├── Makefile              # Project build configuration
+└── README.md             # Repository overview & milestone tracking
 
-## Development Plan
 
-The implementation and testing details will be documented as development progresses. The final report will cover the algorithms and data structures, testing, challenges, and individual contributions.
+## How to Build and Run
+Prerequisites
+C++17 compliant compiler (g++ or clang++).
 
-## Team Contributions
+Build Command
+Compile all C++ source files inside src/:
+g++ -std=c++17 -Wall -o qm src/*.cpp
 
-| Member | Contribution |
-|---|---|
-| Ibrahim Nasser | To be determined |
-| Anas Hussein | To be determined |
-| [Member 3] | To be determined |
+## Execution
+Run the executable against any test file in tests/:
+./qm tests/test1.txt
 
-## LLM Usage
+## Error Checking & Validation Rules
+1. File Access: Handles missing or unreadable files gracefully.
+2. Line Structure: Ensures exactly 3 lines are processed.
+3. Variable Bounds: Restricts $N$ to $1 \le N \le 20$.
+4. Token Syntax: Validates prefix format (m/M on Line 2, d on Line 3) and prevents mixing minterms and maxterms
+5. Range Constraints: Ensures all term values lie within $[0, 2^N - 1]$.
+6. Duplicate Checking: Rejects inputs with duplicate indices.
+7. Overlap Prevention: Guarantees minterms and don't-cares do not share identical term numbers.
 
-Any use of ChatGPT or other large language models will be documented in the final report, including the reasons for use and the prompts used, as required by the project guidelines.
-
-## Known Issues
-
-Implementation has not started yet. Known issues and limitations will be documented as development progresses.
+## Team Contribution
+| Member | Assigned Component / Contribution |
+| :--- | :--- |
+| **Ibrahim Nasser Al-Sawmhi** | Creating Repo, Doing the Readme, Creating the 5 test files, building the Command-Line Interface (`main.cpp`),  |
+| **Anas Hussein Babutain** | File Parser & Input Validation Engine (`parser.h`, `parser.cpp`) |
