@@ -27,6 +27,7 @@ int main(int argc, char* argv[])
     string mintermsLine = "";
     string dcLine = "";
 
+    // Here we are reading lines 1-3 from the files
     if (!parseFileInput(inputFile, numVars, mintermsLine, dcLine)) {
         cerr << "Error: Failed to read the 3 required lines from " << filename << endl;
         inputFile.close();
@@ -38,18 +39,22 @@ int main(int argc, char* argv[])
     vector<int> terms;
     vector<int> dontCares;
 
+    //parsing minter/maxterm line
     if (!parseLine(termType, mintermsLine, terms))
     {
         cerr << "Error: Invalid syntax in minterm/maxterm line." << endl;
         return 1;
     }
 
+
+    //parse dont-care line
     char dcPrefix = 'd';
     if (!parseLine(dcPrefix, dcLine, dontCares)) {
         cerr << "Error: Invalid syntax in don't-care line." << endl;
         return 1;
     }
 
+    //checking limits and dublicates
     string error = "";
     if(!checkNums(terms, numVars, error))
     {
@@ -62,6 +67,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    //validate no overlapping between doncares and terms
     if(!validateNoOverlap(terms, dontCares, error))
     {
         cerr << "Validation Error: " << error << endl;
