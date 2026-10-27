@@ -1,6 +1,8 @@
 #include <iostream>
+#include <fstream>
 #include "parser.h"
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -8,52 +10,55 @@ int main(int argc, char* argv[])
 {   // This is to make sure that the user provide an input file path in the command line
     if (argc < 2) 
     {
-        cerr <<"Errror: No input file provided!" << endl; 
+        cerr <<"Error: No input file provided!" << endl; 
         cerr <<"Usage: " << argv[0] << " (input file path)" << endl;
         return 1;
-    }
-
+    }   
     
-
     string filename = argv[1];
-    ifstream inputFile(filename);
-
+    ifstream inputFile(filename);   
     if(!inputFile.is_open())
     {
         cerr << "Error: Could not open file " << filename << endl;
-    }
-
+        return 1;           // Anas: added return 1;
+    }   
     int numVars = 0;
     string mintermsLine = "";
-    string dcLine = "";
-
+    string dcLine = ""; 
     // Here we are reading lines 1-3 from the files
     if (!parseFileInput(inputFile, numVars, mintermsLine, dcLine)) {
         cerr << "Error: Failed to read the 3 required lines from " << filename << endl;
         inputFile.close();
         return 1;
     }
-    inputFile.close();
-
+    inputFile.close();  
+    if (numVars <= 0 || numVars > 10)   {       // max number of terms is 2^10 
+        cerr << "Error: Number of Variables out of range." << endl;
+        return 1;       // Anas: checking number of variables.
+    }   
     char termType = 'm';
     vector<int> terms;
-    vector<int> dontCares;
-
+    vector<int> dontCares;  
     //parsing minter/maxterm line
     if (!parseLine(termType, mintermsLine, terms))
     {
         cerr << "Error: Invalid syntax in minterm/maxterm line." << endl;
         return 1;
-    }
-
-
+    }   
+    if (termType != 'm' && termType != 'M'){
+        cerr << "Error: Prefix should be 'm' or 'M'." << endl;  // Anas: added extra check
+        return 1;
+    }   
     //parse dont-care line
     char dcPrefix = 'd';
     if (!parseLine(dcPrefix, dcLine, dontCares)) {
         cerr << "Error: Invalid syntax in don't-care line." << endl;
         return 1;
-    }
-
+    }   
+    if (dcPrefix != 'd' && dcPrefix != 'D'){    
+        cerr << "Error: Prefix should be 'd' or 'D'." << endl;  // Anas: added extra check
+        return 1;
+    }  
     //checking limits and dublicates
     string error = "";
     if(!checkNums(terms, numVars, error))
@@ -65,15 +70,17 @@ int main(int argc, char* argv[])
     {
         cerr << "Error in dont cares: " << error << endl;
         return 1;
-    }
-
+    }   
     //validate no overlapping between doncares and terms
     if(!validateNoOverlap(terms, dontCares, error))
     {
         cerr << "Validation Error: " << error << endl;
         return 1;
-    }
-
+    }   
+    if (termType == 'M') {
+    terms = maxToMin(terms, dontCares, numVars);        // Anas: if maxterms are entered, switch them to minterms.
+    termType = 'm';
+}
 
     cout << "==================================================" << endl;
     cout << "   Quine-McCluskey Logic Minimizer - Starting    " << endl;
@@ -97,6 +104,8 @@ int main(int argc, char* argv[])
         cout << "d" << dontCares[i] <<  " ";
     }
     }
+
+    cout << endl;
 
     return 0;
 }
