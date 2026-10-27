@@ -1,2 +1,3 @@
 # Executables & Build Outputs
 .vscode/
+*.exe
