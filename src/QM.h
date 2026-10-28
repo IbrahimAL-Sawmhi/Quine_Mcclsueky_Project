@@ -19,3 +19,5 @@ int countAllOnes (const string& bitStr);
 bool adjDifferenceOne (const string& str1, const string& str2, string& combinedStr);
 
 vector<Term> generatePrimeImplicants( const vector<int>& minterms,const vector<int>& dontCares, int numVars);
+
+vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int>& minterms, vector<int>& uncoveredMins);
