@@ -3,7 +3,7 @@
 #include "parser.h"
 #include <string>
 #include <vector>
-
+#include "QM.h"
 using namespace std;
 
 int main(int argc, char* argv[])
@@ -106,6 +106,43 @@ int main(int argc, char* argv[])
     }
 
     cout << endl;
+
+
+    // Phase 1: Generate Prime Implicants 
+    vector<Term> pis = generatePrimeImplicants(terms, dontCares, numVars);
+
+    cout << "\n--------------------------------------------------" << endl;
+    cout << " Prime Implicants (PIs): " << endl;
+    cout << "--------------------------------------------------" << endl;
+    for (const auto& pi : pis) {
+        cout << "Binary: " << pi.bit_string << " | Covered Terms: { ";
+        for (int t : pi.covered_terms) {
+            cout << t << " ";
+        }
+        cout << "}" << endl;
+    }
+
+
+    //phase 2: Generate Essential prime Implicants 
+    vector<int> uncovered;
+     vector<Term> ePis = EssentialPI(pis, terms, uncovered);
+
+     cout << "\n--------------------------------------------------" << endl;
+    cout << " Essential Prime Implicants (EPIs): " << endl;
+    cout << "--------------------------------------------------" << endl;
+    for (const auto& epi : ePis) {
+        cout << "Binary: " << epi.bit_string << endl;
+    }
+
+    cout << "\nUncovered Minterms: ";
+    if (uncovered.empty()) {
+        cout << "None" << endl;
+    } else {
+        for (int m : uncovered) {
+            cout << termType << m << " ";
+        }
+        cout << endl;
+    }
 
     return 0;
 }
