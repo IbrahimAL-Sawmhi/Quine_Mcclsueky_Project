@@ -2,9 +2,9 @@
 ## Project 1: Quine-McCluskey Logic Minimizer & Verilog Generator
 
 **Team Members:**
-* Ibrahim Nasser Al-Sawmhi (`IbrahimAL-Sawmhi`)
-* Anas Hussein Babutain (`AnasHussein94`)
-* [Member 3 / Unassigned by Course Instructor]
+* Ibrahim Nasser Al-Sawmhi 
+* Anas Hussein Babutain 
+* Abdallah Al_Shemy
 
 ---
 
@@ -20,15 +20,15 @@ This application implements the **Quine-McCluskey (QM) algorithm** in C/C++ to m
 - [x] **Development Evidence & Parsing Pipeline:**
   - [x] Robust 3-line input file reader (`parseFileInput`).
   - [x] Syntax validation and minterm/maxterm prefix checking (`parseLine`).
-  - [x] Variable bound ($1 \le N \le 20$), range ($0 \le T < 2^N$), and duplicate number checking (`checkNums`).
+  - [x] Variable bound (1≤N≤20), range (0≤T<2^N), and duplicate number checking (`checkNums`).
   - [x] Non-overlap validation between minterms and don't-care terms (`validateNoOverlap`).
   - [x] Integrated command-line entry point in `src/main.cpp`.
-- [ ] **Semi-Functional QM Implementation (Oct 28th - 30% Target):**
-  - [ ] Hamming weight grouping and bit-wise combining engine (`src/qm.h` / `src/qm.cpp`).
-  - [ ] Prime Implicant (PI) generation and binary string extraction.
-  - [ ] Essential Prime Implicant (EPI) table reduction.
+- [x] **Semi-Functional QM Implementation (Oct 28th - 30% Target):**
+  - [x] Hamming weight grouping and bit-wise combining engine (`src/qm.h` / `src/qm.cpp`).
+  - [x] Prime Implicant (PI) generation and binary string extraction.
+  - [x] Essential Prime Implicant (EPI) table reduction.
 - [ ] **Full Minimizer & Extras (Nov 7th Target):**
-  - [ ] Minimal SOP solution finder (Petrick's Method / branching solver).
+  - [x] Minimal SOP solution finder.
   - [ ] NAND-only logic conversion.
   - [ ] Verilog structural module generator using primitives (`nand`, `and`, `or`, `not`).
   - [ ] Complete final PDF report and interview preparation.
@@ -44,15 +44,21 @@ m1,m3,m6,m7       <- Minterms (m) OR Maxterms (M), comma-separated
 d0,d5             <- Don't-care terms (d), comma-separated
 ```
 ## Repository Structure
+
+```
 .
-├── src/                  # Active C++ source code
-│   ├── main.cpp          # Command-line entry point & parser integration
-│   ├── parser.h          # Data structures & parser function prototypes
-│   └── parser.cpp        # File parsing & validation logic
-├── tests/                # Custom test cases (test1.txt to test5.txt)
-├── docs/                 # Documentation & Final PDF Report (upcoming)
-├── Makefile              # Project build configuration
-└── README.md             # Repository overview & milestone tracking
+├── src/                # Active C++ source code
+│   ├── main.cpp        # Command-line entry point & parser integration
+│   ├── parser.h        # Data structures & parser function prototypes
+│   ├── parser.cpp      # File parsing & validation logic
+│   ├── qm.h            # QM data structures & function prototypes
+│   └── qm.cpp          # QM implementation (grouping, PIs, EPIs)
+├── tests/              # Custom test cases (test1.txt to test5.txt)
+├── docs/               # Documentation & Final PDF Report (upcoming)
+├── Makefile            # Project build configuration
+└── README.md           # Repository overview & milestone tracking
+```
+         
 
 
 ## How to Build and Run
@@ -79,5 +85,5 @@ Run the executable against any test file in tests/:
 ## Team Contribution
 | Member | Assigned Component / Contribution |
 | :--- | :--- |
-| **Ibrahim Nasser Al-Sawmhi** | Creating Repo, Doing the Readme, Creating the 5 test files, building the Command-Line Interface (`main.cpp`),  |
+| **Ibrahim Nasser Al-Sawmhi** | Creating the 5 test files, building parts of the Command-Line Interface (`main.cpp`), QM.cpp and QM.h functions|
 | **Anas Hussein Babutain** | File Parser & Input Validation Engine (`parser.h`, `parser.cpp`) |
