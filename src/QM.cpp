@@ -180,3 +180,78 @@ vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int
 
     return ePI;
 };
+
+// converts binary or dash strings into a Boolean expression
+string termToBooleanExpression(const string& bits)
+{
+    string expr = "";
+    int numVars = bits.length();
+    bool firstTerm = true;
+
+    for (int i = 0; i < numVars; i++) {
+        if (bits[i] != '-') {
+            char varName = 'A' + i;
+            if (!firstTerm) {
+                expr += " ";
+            }
+            expr += varName;
+            if (bits[i] == '0') {
+                expr += "'";
+            }
+            firstTerm = false;
+        }
+    }
+    return expr.empty() ? "1" : expr;
+}
+
+// finds all the uncovered elements and returns the final minimized version
+string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins)
+{
+    vector<Term> finalTerms = ePI;
+    
+    vector<int> remainingMins = uncoveredMins;
+
+    // pick remaining prime implicants that cover the highest number of uncovered minterms
+    while (!remainingMins.empty()) {
+        Term bestPI;
+        int maxCovered = -1;
+
+        for (const auto& pi : primeImplicants) {
+            int currentCoveredCount = 0;
+            for (int m : pi.covered_terms) {
+                if (find(remainingMins.begin(), remainingMins.end(), m) != remainingMins.end()) {
+                    currentCoveredCount++;
+                }
+            }
+
+            if (currentCoveredCount > maxCovered) {
+                maxCovered = currentCoveredCount;
+                bestPI = pi;
+            }
+        }
+
+        // break to prevent infinite loops if the minterms can't be covered by the prime implicants
+        if (maxCovered <= 0) break;
+
+        finalTerms.push_back(bestPI);
+
+        vector<int> stillRemaining;
+        for (int m : remainingMins) {
+            if (bestPI.covered_terms.find(m) == bestPI.covered_terms.end()) {
+                stillRemaining.push_back(m);
+            }
+        }
+        remainingMins = stillRemaining;
+    }
+
+    // combine all terms into a final sum of products expression
+    string finalExpression = "";
+    for (size_t i = 0; i < finalTerms.size(); i++) {
+        finalExpression += termToBooleanExpression(finalTerms[i].bit_string);
+        if (i < finalTerms.size() - 1) {
+            finalExpression += " + ";
+        }
+    }
+
+    return finalExpression.empty() ? "0" : finalExpression;
+}
