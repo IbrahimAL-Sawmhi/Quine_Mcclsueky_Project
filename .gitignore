@@ -1,3 +1,7 @@
 # Executables & Build Outputs
+<<<<<<< Updated upstream
 .vscode/
+=======
+.vs/
+>>>>>>> Stashed changes
 *.exe

@@ -11,7 +11,7 @@ bool checkNums(const vector<int>& numbers, int n, string& error) {
     {
         if(!s.insert(numbers.at(i)).second) {           // Anas: insert() returns a pair, second = 0 if an element already exists. 
             error = "\nDuplicate Numbers: ";
-            return false;
+            return false; 
         }
         if (numbers.at(i) < 0 || numbers.at(i) >= limit)
         {
@@ -35,7 +35,7 @@ bool validateNoOverlap(const vector<int>& minterms, const vector<int>& dc, strin
 
     for (size_t i = 0; i < dc.size(); i++)
     {
-        if(!(s.insert(dc.at(i)).second))
+        if(!(s.insert(dc.at(i)).second))            // Anas: we use the return value of the insert function to determine if there are values
         {
             error = "Minterms and Dont Cares Overlap.\n";
             return false;
