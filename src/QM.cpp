@@ -6,7 +6,7 @@
 string intToBinary (int num, int numVars)
 {
     string binary = "";
-    for(int i =numVars - 1; i >=0; i--)
+    for(int i =numVars - 1; i >=0; i--) // we count from numVars -1 so the MSB is written first
     {
 
         binary += ((num >> i) & 1) ? '1' : '0'; //Here the bitwise operation work directly on the binary representaion of the decimal number
@@ -16,7 +16,7 @@ string intToBinary (int num, int numVars)
 
 int countAllOnes (const string& bitStr)
 {
-    int ones = 0;
+    int ones = 0; // we will count all ones, to sort terms into groups by 1 count, and for merging.
     for(char c : bitStr) {
         if (c == '1') ones++;
     }
@@ -29,7 +29,7 @@ bool adjDifferenceOne(const string& str1, const string& str2, string& combinedSt
 {
     combinedStr = str1; // for example str1 = "0101" and str2 = "0100"
     int countDiffer = 0;
-    for(size_t i =0; i < str1.length(); i++)
+    for(size_t i =0; i < str1.length(); i++) 
     {
         if(str1[i] != str2[i])
         {
@@ -46,33 +46,39 @@ vector<Term> generatePrimeImplicants(const vector<int>& minterms, const vector<i
     vector<Term> primeImplicants;
 
     // Combine minterms and don't-care terms into one list.
-    vector<int> allInputs = minterms;
-    allInputs.insert(allInputs.end(), dontCares.begin(), dontCares.end());
+    vector<int> allInputs = minterms; // copy all minterms in allinputs
+    allInputs.insert(allInputs.end(), dontCares.begin(), dontCares.end()); /*this will append all the don't care values to the end of the vector, 
+    this is because the algoritm allows don't care terms to be involved in the combining*/ 
+    
 
     // Convert each input into a binary term.
     for (int val : allInputs) {
-        Term newTerm;
-        newTerm.bit_string = intToBinary(val, numVars);
+        Term newTerm; //initallh bit_string = "", convered_terms = "", combined = false
+        newTerm.bit_string = intToBinary(val, numVars); 
         newTerm.covered_terms.insert(val);
         newTerm.combined = false;
         currentTerms.push_back(newTerm);
     }
-
+    //untill here we did not combine anything, we just prepared the term.
     bool keepsCombining = true;
 
     // Keep combining terms until no more combinations are possible.
     while (keepsCombining) {
-        keepsCombining = false;
+        keepsCombining = false; // we set it immediately to false because we are assuming that no combinations are here till we actually find a pair that can be combined
         vector<Term> nextTerms;
-        set<string> addedBitStrings;
+        set<string> addedBitStrings; // This one is for preventing the dublicates from being added, like if two different pairs gave us -11 then we only want to add it once.
 
         // Compare each pair to see if they differ by one bit.
+        //size_t becasue the vecotr.size return unsigned integer
+
         for (size_t i = 0; i < currentTerms.size(); ++i) {
-            for (size_t j = i + 1; j < currentTerms.size(); ++j) {
+            for (size_t j = i + 1; j < currentTerms.size(); ++j) // j = i+1 to ensure that no term is compared with itself 
+            {
                 string mergedBitString;
 
                 if (adjDifferenceOne(currentTerms[i].bit_string,
-                                   currentTerms[j].bit_string, mergedBitString)) {
+                                   currentTerms[j].bit_string, mergedBitString)) // here we compare all pairs and then check wither they differ by on bit. 
+                                   {
 
                     // Mark both terms because they have been combined.
                     currentTerms[i].combined = true;
@@ -80,13 +86,15 @@ vector<Term> generatePrimeImplicants(const vector<int>& minterms, const vector<i
                     keepsCombining = true;
 
                     // Avoid adding the same binary term more than once.
-                    if (addedBitStrings.find(mergedBitString) == addedBitStrings.end()) {
+                    if (addedBitStrings.find(mergedBitString) == addedBitStrings.end()) //if the merged string is not in the set then go inside the block
+                    {
                         Term newTerm;
                         newTerm.bit_string = mergedBitString;
 
                         // Merge the terms covered by both parent terms.
                         newTerm.covered_terms = currentTerms[i].covered_terms;
-                        newTerm.covered_terms.insert(
+                        newTerm.covered_terms.insert // range insertion
+                        (
                             currentTerms[j].covered_terms.begin(),
                             currentTerms[j].covered_terms.end()
                         );
@@ -115,18 +123,18 @@ vector<Term> generatePrimeImplicants(const vector<int>& minterms, const vector<i
 
 vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int>& minterms, vector<int>& uncoveredMins) 
 {
-    vector<Term> ePI;
-    set<size_t> choosenEpiIndex;
+    vector<Term> ePI; //to store epi
+    set<size_t> choosenEpiIndex; // to store their indecies
 
     // checking which prime implicatns cover each minter.
 
     for( int m : minterms)
     {
-        vector<size_t> coverPiIndices;
+        vector<size_t> coverPiIndices; //to store the i ndexes of all PI that cover the current minterm
 
         for(size_t i = 0; i < primeImplicants.size(); i++)
         {
-                if(find(primeImplicants[i].covered_terms.begin(), primeImplicants[i].covered_terms.end(), m) != primeImplicants[i].covered_terms.end())
+                if(find(primeImplicants[i].covered_terms.begin(), primeImplicants[i].covered_terms.end(), m) != primeImplicants[i].covered_terms.end()) //if we find the inter inside the PI's covered term, then we add the index of that PI.
                 {
                     coverPiIndices.push_back(i);
                 }
