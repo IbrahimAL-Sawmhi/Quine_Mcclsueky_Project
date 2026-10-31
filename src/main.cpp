@@ -6,6 +6,7 @@
 #include "QM.h"
 using namespace std;
 
+
 int main(int argc, char* argv[])
 {   // This is to make sure that the user provide an input file path in the command line
     if (argc < 2) 
@@ -32,7 +33,7 @@ int main(int argc, char* argv[])
         return 1;
     }
     inputFile.close();  
-    if (numVars <= 0 || numVars > 10)   {       // max number of terms is 2^10 
+    if (numVars <= 0 || numVars > 20)   {       // Ibrahim : max number of terms is 2^20 (fixed)
         cerr << "Error: Number of Variables out of range." << endl;
         return 1;       // Anas: checking number of variables.
     }   
