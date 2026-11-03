@@ -28,3 +28,4 @@ bool validateNoOverlap(const vector<int>& minterms, const vector<int>& dc, strin
 bool parseLine(char& min_or_max, const string& line, vector<int>& numbers) ;
 
 vector<int> maxToMin(const vector<int>& maxterms, const vector<int>& dc, int n);
+

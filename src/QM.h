@@ -11,8 +11,6 @@ using namespace std;
 
 // This is for converting an integer into an n-bit binary string like 5 = "0101"
 string intToBinary (int num, int numVars);
-string termToBooleanExpression(const string& bits);
-string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins);
 
 //Here we will caclulate how many ones we have in the string
 int countAllOnes (const string& bitStr);
@@ -23,3 +21,7 @@ bool adjDifferenceOne (const string& str1, const string& str2, string& combinedS
 vector<Term> generatePrimeImplicants( const vector<int>& minterms,const vector<int>& dontCares, int numVars);
 
 vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int>& minterms, vector<int>& uncoveredMins);
+
+string termToBooleanExpression(const string& bits);
+
+string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins);
