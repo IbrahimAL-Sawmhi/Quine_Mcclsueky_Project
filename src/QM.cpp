@@ -255,3 +255,38 @@ string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<
 
     return finalExpression.empty() ? "0" : finalExpression;
 }
+
+string convertToNand(const string& minimizedExpr) // converts the minimized sum of products expression into a NAND version
+{
+    if (minimizedExpr == "0") return "0";
+    if (minimizedExpr == "1") return "1";
+
+vector<string> terms;
+    string temp = "";
+    for (size_t i = 0; i < minimizedExpr.length(); i++) {
+        if (i + 2 < minimizedExpr.length() && minimizedExpr[i] == ' ' && minimizedExpr[i+1] == '+' && minimizedExpr[i+2] == ' ') {
+            terms.push_back(temp);
+            temp = "";
+        i += 2;
+        } else {
+            temp += minimizedExpr[i];
+        }
+    }
+    if (!temp.empty()) {
+        terms.push_back(temp);
+    }
+if (terms.size() == 1) {
+        return "NAND(" + terms[0] + ")"; // when there is only one term
+    }
+
+    // converting OR terms into NAND
+    string nandResult = "NAND(";
+    for (size_t i = 0; i < terms.size(); i++) {
+        nandResult += "NAND(" + terms[i] + ")";
+        if (i < terms.size() - 1) {
+            nandResult += ", ";
+        }
+    }
+    nandResult += ")";
+    return nandResult;
+}
