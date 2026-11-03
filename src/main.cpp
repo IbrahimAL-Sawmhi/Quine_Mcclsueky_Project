@@ -144,5 +144,20 @@ int main(int argc, char* argv[])
         cout << endl;
     }
 
+    // phase 3: Getting the minimized Boolean expression
+    string minimizedExpr = getMinimizedExpression(pis, ePis, uncovered);
+    cout << "\n--------------------------------------------------" << endl;
+    cout << " Minimized Boolean Expression: " << endl;
+    cout << "--------------------------------------------------" << endl;
+    cout << "  F = " << minimizedExpr << endl;
+
+    // phase 4: Convert to NAND-only version
+    string nandExpr = convertToNand(minimizedExpr);
+    cout << "\n--------------------------------------------------" << endl;
+    cout << " NAND-Only Version: " << endl;
+    cout << "--------------------------------------------------" << endl;
+    cout << "  F = " << nandExpr << endl;
+    cout << "==================================================" << endl;
+    
     return 0;
 }
