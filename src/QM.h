@@ -11,6 +11,12 @@ using namespace std;
 
 // This is for converting an integer into an n-bit binary string like 5 = "0101"
 string intToBinary (int num, int numVars);
+<<<<<<< HEAD
+=======
+string termToBooleanExpression(const string& bits);
+string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins);
+string convertToNand(const string& minimizedExpr);
+>>>>>>> 21f40cd403d97aaa4a3465da153de266c2b9dddb
 
 //Here we will caclulate how many ones we have in the string
 int countAllOnes (const string& bitStr);
