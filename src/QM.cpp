@@ -1,4 +1,4 @@
-#include "qm.h"
+#include "QM.h"
 #include <iostream>
 #include <algorithm>
 
@@ -27,18 +27,41 @@ int countAllOnes (const string& bitStr)
 
 bool adjDifferenceOne(const string& str1, const string& str2, string& combinedStr)
 {
-    combinedStr = str1; // for example str1 = "0101" and str2 = "0100"
+     // for example str1 = "0101" and str2 = "0100"
     int countDiffer = 0;
+    int diffPos = 0;
+
     for(size_t i =0; i < str1.length(); i++) 
     {
         if(str1[i] != str2[i])
         {
+            if(str1[i] == '-' || str2[i] == '-') // Dashes must match exaclty, we cannot combine if dashes differ.
+            {
+                return false;
+            }
             countDiffer++;
+
+            //this is an early exit if more that 1 bit differs, 
+            if(countDiffer > 1)
+            {
+                return false;
+            }
+
+            diffPos = i;
             combinedStr[i] = '-'; // the result is 010-
         }
     }
 
-    return (countDiffer == 1);
+    //only copy and construct the output string if exaclty 1 bit differed
+    if(countDiffer == 1)
+    {
+
+        combinedStr = str1;
+        combinedStr[diffPos] = '-';
+        return true;
+    }
+    
+    return false;
 }
 
 vector<Term> generatePrimeImplicants(const vector<int>& minterms, const vector<int>& dontCares, int numVars) {
@@ -68,42 +91,63 @@ vector<Term> generatePrimeImplicants(const vector<int>& minterms, const vector<i
         vector<Term> nextTerms;
         set<string> addedBitStrings; // This one is for preventing the dublicates from being added, like if two different pairs gave us -11 then we only want to add it once.
 
-        // Compare each pair to see if they differ by one bit.
+        
+        //we put all terms by their count of 1s (0 up to numVars)
+        vector<vector<size_t>> groups(numVars +1 );
+        for(size_t i = 0; i <currentTerms.size(); i++)
+        {
+            int ones = countAllOnes(currentTerms[i].bit_string);
+            groups[ones].push_back(i);
+        }
         //size_t becasue the vecotr.size return unsigned integer
+        //compare terms in group k only agains terms in group k+1
+        for(int k =0; k < numVars; k++)
+        {
+            const vector<size_t>& groupk = groups[k];
+            const vector<size_t>& groupkNext = groups[k+1];
 
-        for (size_t i = 0; i < currentTerms.size(); ++i) {
-            for (size_t j = i + 1; j < currentTerms.size(); ++j) // j = i+1 to ensure that no term is compared with itself 
+            for(size_t first : groupk)
             {
-                string mergedBitString;
+                for (size_t second : groupkNext)
+                {
+                    string mergedBitString;
 
-                if (adjDifferenceOne(currentTerms[i].bit_string,
-                                   currentTerms[j].bit_string, mergedBitString)) // here we compare all pairs and then check wither they differ by on bit. 
+                if (adjDifferenceOne(currentTerms[first].bit_string,
+                                   currentTerms[second].bit_string, mergedBitString)) // here we compare all pairs and then check wither they differ by on bit. 
                                    {
 
                     // Mark both terms because they have been combined.
-                    currentTerms[i].combined = true;
-                    currentTerms[j].combined = true;
+                    currentTerms[first].combined = true;
+                    currentTerms[second].combined = true;
                     keepsCombining = true;
 
-                    // Avoid adding the same binary term more than once.
-                    if (addedBitStrings.find(mergedBitString) == addedBitStrings.end()) //if the merged string is not in the set then go inside the block
+                                     // Avoid adding the same binary term more than once.
+                     if (addedBitStrings.find(mergedBitString) == addedBitStrings.end()) //if the merged string is not in the set then go inside the block
                     {
                         Term newTerm;
                         newTerm.bit_string = mergedBitString;
 
                         // Merge the terms covered by both parent terms.
-                        newTerm.covered_terms = currentTerms[i].covered_terms;
+                        newTerm.covered_terms = currentTerms[first].covered_terms;
                         newTerm.covered_terms.insert // range insertion
                         (
-                            currentTerms[j].covered_terms.begin(),
-                            currentTerms[j].covered_terms.end()
+                            currentTerms[second].covered_terms.begin(),
+                            currentTerms[second].covered_terms.end()
                         );
 
                         newTerm.combined = false;
                         nextTerms.push_back(newTerm);
                         addedBitStrings.insert(mergedBitString);
-                    }
+
                 }
+            }
+        }
+                
+
+                   
+                   
+                    
+                
             }
         }
 
@@ -134,7 +178,7 @@ vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int
 
         for(size_t i = 0; i < primeImplicants.size(); i++)
         {
-                if(find(primeImplicants[i].covered_terms.begin(), primeImplicants[i].covered_terms.end(), m) != primeImplicants[i].covered_terms.end()) //if we find the inter inside the PI's covered term, then we add the index of that PI.
+                if(primeImplicants[i].covered_terms.count(m) > 0) //if we find the minter inside the PI's covered term, then we add the index of that PI. using the count built in is faster
                 {
                     coverPiIndices.push_back(i);
                 }
@@ -179,7 +223,7 @@ vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int
     }
 
     return ePI;
-};
+}
 
 // converts binary or dash strings into a Boolean expression
 string termToBooleanExpression(const string& bits)
