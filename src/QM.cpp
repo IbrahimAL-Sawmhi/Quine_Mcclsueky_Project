@@ -48,7 +48,7 @@ bool adjDifferenceOne(const string& str1, const string& str2, string& combinedSt
             }
 
             diffPos = i;
-            combinedStr[i] = '-'; // the result is 010-
+            
         }
     }
 
