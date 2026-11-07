@@ -10,7 +10,7 @@ bool checkNums(const vector<int>& numbers, int n, string& error) {
     while (i < numbers.size())
     {
         if(!s.insert(numbers.at(i)).second) {           // Anas: insert() returns a pair, second = 0 if an element already exists. 
-            error = "\nDuplicate Numbers: ";
+            error = "\nDuplicate Numbers: " + to_string(numbers.at(i));
             return false; 
         }
         if (numbers.at(i) < 0 || numbers.at(i) >= limit)
@@ -54,10 +54,30 @@ bool parseFileInput(ifstream& file, int& var_num, string& minterms_line, string&
     if (!file.is_open()) return false;
     
         getline(file, line);
-        try { var_num = stoi(line); }
+        if (!line.empty() && line.back() == '\r') line.pop_back();      // anas: removes any trailing \r at the end of a line
+        
+        try { 
+            size_t pos = 0;
+            var_num = stoi(line, &pos);
+            if (pos != line.size()) return false;       // Anas: check if stoi consumed more than character
+         }
         catch (...) { return false; }           // Anas: this one too var_num = stoi(line); could throw excpetions, so we changed it to use a try catch block
-        getline(file, minterms_line);
+        
+        if(!getline(file, minterms_line)) return false;       
+
+        if (!minterms_line.empty() && minterms_line.back() == '\r') minterms_line.pop_back();
+        
         getline(file, dc_line);
+        if (!dc_line.empty() && dc_line.back() == '\r') dc_line.pop_back();
+
+        
+    //    Anas: This part handles the extra lines after the third line
+     string extra;
+    while (getline(file, extra))
+    {
+        if (!extra.empty() && extra.back() == '\r') extra.pop_back();
+        if (!extra.empty()) return false;       // real content after line 3
+    }
 
         return true;
 
@@ -67,13 +87,16 @@ bool parseLine(char& min_or_max, const string& line, vector<int>& numbers) {
     string token;
     bool first = true;                 // this determines whether the first term is a minterm or a maxterm
 
+    if (!line.empty() && line.back() == ',') return false;      // Anas: rejects extra commas
+
+
     while (getline(ss, token, ','))
     {
 
         if (token.empty())
             return false;
 
-        if (token.size() < 2)           // 
+        if (token.size() < 2)          
             return false;
 
         char c = token[0];          // c has either 'm' or M' 
@@ -86,12 +109,21 @@ bool parseLine(char& min_or_max, const string& line, vector<int>& numbers) {
         else if (c != min_or_max)
             return false;
 
-    try {
-            numbers.push_back(stoi(token.substr(1))); // Anas: take the number after the type ie. "m4" and add it to the array of numbers
-    }
-    catch (...) {                  
-        return false;
-    }       
+        
+
+        try {
+                    // anas: this part rejects any trailing garbage (m3x, m  6)
+        string numPart = token.substr(1);
+        size_t pos = 0;
+        int value = stoi(numPart, &pos);
+        if (!isdigit(static_cast<unsigned char>(numPart[0]))) return false;         // covers input like m 5 or m+5
+        if (pos != numPart.size()) return false;    // anas: stoi didn't consume the whole string
+        
+        numbers.push_back(value); // Anas: take the number after the type ie. "m4" and add it to the array of numbers
+        }
+        catch (...) {                  
+            return false;
+        }       
 
     // Anas: the numbers.push_back(stoi(token.substr(1))); threw exceptions when it found no numbers, so Claude suggested we use 
     // a try catch block and return false. 
