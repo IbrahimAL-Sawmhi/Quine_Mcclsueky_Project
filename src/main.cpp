@@ -176,7 +176,7 @@ vector<string> minimizedExprs = getMinimizedExpressions(pis, ePis, uncovered);
 cout << "\n--------------------------------------------------" << endl;
     cout << " [Bonus] Verilog Module (Using Primitives): " << endl;
     cout << "--------------------------------------------------" << endl;
-    if (!minimizedExprs=.empty()) {
+    if (!minimizedExprs.empty()) {
         string verilogCode = generateVerilogCode(minimizedExprs[0], numVars);
         cout << verilogCode;
     }
