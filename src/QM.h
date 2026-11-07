@@ -14,6 +14,7 @@ string intToBinary (int num, int numVars);
 string termToBooleanExpression(const string& bits);
 vector<string> getMinimizedExpressions(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins);
 string convertToNand(const string& minimizedExpr);
+string generateVerilogCode(const string& minimizedExpr, int numVars);
 
 //Here we will caclulate how many ones we have in the string
 int countAllOnes (const string& bitStr);

@@ -389,3 +389,117 @@ if (terms.size() == 1) {
     nandResult += ")";
     return nandResult;
 }
+
+// Generate a Verliog module using primatives
+string generateVerilogCode(const string& minimizedExpr, int numVars)
+{
+    // Helper lambda to generate the standard module header
+    auto getModuleHeader = [numVars]() {
+        string header = "module boolean_func (\n  input ";
+        for (int i = 0; i < numVars; i++) {
+            header += string(1, 'A' + i) + (i == numVars - 1 ? "" : ", ");
+        }
+        header += ",\n  output out\n);\n\n";
+        return header;
+    };
+
+    if (minimizedExpr == "0") {
+        return getModuleHeader() + "  assign out = 1'b0;\nendmodule\n";
+    }
+    if (minimizedExpr == "1") {
+        return getModuleHeader() + "  assign out = 1'b1;\nendmodule\n";
+    }
+
+    // Split product terms separated by " + "
+    vector<string> terms;
+    string temp = "";
+    for (size_t i = 0; i < minimizedExpr.length(); i++) {
+        if (i + 2 < minimizedExpr.length() && minimizedExpr[i] == ' ' && minimizedExpr[i+1] == '+' && minimizedExpr[i+2] == ' ') {
+            terms.push_back(temp);
+            temp = "";
+            i += 2;
+        } else {
+            temp += minimizedExpr[i];
+        }
+    }
+    if (!temp.empty()) terms.push_back(temp);
+
+    string verilog = getModuleHeader();
+
+    // Track which variables actually need a NOT gate to avoid unused inverters
+    vector<bool> needsNot(numVars, false);
+    vector<vector<string>> parsedTerms(terms.size());
+
+    for (size_t t = 0; t < terms.size(); t++) {
+        string lit = "";
+        for (size_t k = 0; k < terms[t].length(); k++) {
+            if (terms[t][k] == ' ') {
+                if (!lit.empty()) {
+                    parsedTerms[t].push_back(lit);
+                    if (lit.length() > 1 && lit[1] == '\'') {
+                        needsNot[lit[0] - 'A'] = true;
+                    }
+                    lit = "";
+                }
+            } else {
+                lit += terms[t][k];
+            }
+        }
+        if (!lit.empty()) {
+            parsedTerms[t].push_back(lit);
+            if (lit.length() > 1 && lit[1] == '\'') {
+                needsNot[lit[0] - 'A'] = true;
+            }
+        }
+    }
+
+    // Only declare NOT gates for variables that are actually inverted
+    for (int i = 0; i < numVars; i++) {
+        if (needsNot[i]) {
+            char varName = 'A' + i;
+            verilog += "  wire " + string(1, varName) + "_not;\n";
+            verilog += "  not n_" + string(1, varName) + " (" + string(1, varName) + "_not, " + string(1, varName) + ");\n";
+        }
+    }
+    verilog += "\n";
+
+    // Declare wires for each product term
+    vector<string> termWires;
+    for (size_t t = 0; t < terms.size(); t++) {
+        string tWire = "term_" + to_string(t);
+        termWires.push_back(tWire);
+        verilog += "  wire " + tWire + ";\n";
+
+        // Use 'buf' for single-literal terms, 'and' for multi-literal terms
+        if (parsedTerms[t].size() == 1) {
+            string l = parsedTerms[t][0];
+            string signal = (l.length() > 1 && l[1] == '\'') ? string(1, l[0]) + "_not" : l;
+            verilog += "  buf b" + to_string(t) + " (" + tWire + ", " + signal + ");\n";
+        } else {
+            verilog += "  and a" + to_string(t) + " (" + tWire;
+            for (const auto& l : parsedTerms[t]) {
+                if (l.length() > 1 && l[1] == '\'') {
+                    verilog += ", " + string(1, l[0]) + "_not";
+                } else {
+                    verilog += ", " + l;
+                }
+            }
+            verilog += ");\n";
+        }
+    }
+    verilog += "\n";
+
+    // Final output stage using pure primitives
+    if (terms.size() == 1) {
+        verilog += "  buf final_buf (out, " + termWires[0] + ");\n";
+    } else {
+        verilog += "  or final_or (out";
+        for (const auto& tw : termWires) {
+            verilog += ", " + tw;
+        }
+        verilog += ");\n";
+    }
+
+    verilog += "endmodule\n";
+    return verilog;
+}

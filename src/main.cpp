@@ -175,7 +175,19 @@ int main(int argc, char* argv[])
         cout << "F = " << convertToNand(solutions[i]) << endl;
     }
     cout << "==================================================" << endl;
-    
 
-    return 0;
+ 
+
+
+// Generate Verilog Module using Primitives
+vector<string> minimizedExprs = getMinimizedExpressions(pis, ePis, uncovered);
+cout << "\n--------------------------------------------------" << endl;
+    cout << " [Bonus] Verilog Module (Using Primitives): " << endl;
+    cout << "--------------------------------------------------" << endl;
+    if (!minimizedExprs.empty()) {
+        string verilogCode = generateVerilogCode(minimizedExprs[0], numVars);
+        cout << verilogCode;
+    }
+    cout << "==================================================" << endl;
+
 }
