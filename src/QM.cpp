@@ -393,10 +393,10 @@ if (terms.size() == 1) {
 // Generate a Verliog module using primatives
 string generateVerilogCode(const string& minimizedExpr, int numVars)
 {
-    if (minimizedExpr == "0") return "module boolean_func(input "; for(int i=0; i<numVars; ++i) cout << (char)('A'+i) << (i==numVars-1?"":", "); cout << ", output F);\n  assign F = 1'b0;\nendmodule\n";
-    if (minimizedExpr == "1") return "module boolean_func(input "; for(int i=0; i<numVars; ++i) cout << (char)('A'+i) << (i==numVars-1?"":", "); cout << ", output F);\n  assign F = 1'b1;\nendmodule\n";
+    if (minimizedExpr == "0") return "module boolean_func(input [9:0] in, output F);\n  assign F = 1'b0;\nendmodule\n";
+    if (minimizedExpr == "1") return "module boolean_func(input [9:0] in, output F);\n  assign F = 1'b1;\nendmodule\n";
 
-    // Split product terms separated by " + "
+    // Split product terms seperated by +
     vector<string> terms;
     string temp = "";
     for (size_t i = 0; i < minimizedExpr.length(); i++) {
@@ -417,7 +417,7 @@ string generateVerilogCode(const string& minimizedExpr, int numVars)
     }
     verilog += ",\n  output F\n);\n\n";
 
-    // Declare wires for inverted inputs 
+    // Declare wires for inverted inputs
     for (int i = 0; i < numVars; i++) {
         verilog += "  wire " + string(1, 'A' + i) + "_not;\n";
         verilog += "  not n" + to_string(i) + " (" + string(1, 'A' + i) + "_not, " + string(1, 'A' + i) + ");\n";
@@ -431,7 +431,7 @@ string generateVerilogCode(const string& minimizedExpr, int numVars)
         termWires.push_back(tWire);
         verilog += "  wire " + tWire + ";\n";
 
-        // Parse individual variables inside the product term
+        //Parse individual variables inside the product term
         vector<string> literals;
         string lit = "";
         for (size_t k = 0; k < terms[t].length(); k++) {
@@ -455,7 +455,7 @@ string generateVerilogCode(const string& minimizedExpr, int numVars)
     }
     verilog += "\n";
 
-    // Final OR gate combining all product terms to output F
+    //Final OR gate combining all product terms to output F
     if (terms.size() == 1) {
         verilog += "  assign F = " + termWires[0] + ";\n";
     } else {

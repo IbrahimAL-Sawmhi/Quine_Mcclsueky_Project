@@ -172,6 +172,7 @@ int main(int argc, char* argv[])
 
 
 // Generate Verilog Module using Primitives
+vector<string> minimizedExprs = getMinimizedExpressions(pis, ePis, uncovered);
 cout << "\n--------------------------------------------------" << endl;
     cout << " [Bonus] Verilog Module (Using Primitives): " << endl;
     cout << "--------------------------------------------------" << endl;
