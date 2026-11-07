@@ -389,3 +389,83 @@ if (terms.size() == 1) {
     nandResult += ")";
     return nandResult;
 }
+
+// Generate a Verliog module using primatives
+string generateVerilogCode(const string& minimizedExpr, int numVars)
+{
+    if (minimizedExpr == "0") return "module boolean_func(input "; for(int i=0; i<numVars; ++i) cout << (char)('A'+i) << (i==numVars-1?"":", "); cout << ", output F);\n  assign F = 1'b0;\nendmodule\n";
+    if (minimizedExpr == "1") return "module boolean_func(input "; for(int i=0; i<numVars; ++i) cout << (char)('A'+i) << (i==numVars-1?"":", "); cout << ", output F);\n  assign F = 1'b1;\nendmodule\n";
+
+    // Split product terms separated by " + "
+    vector<string> terms;
+    string temp = "";
+    for (size_t i = 0; i < minimizedExpr.length(); i++) {
+        if (i + 2 < minimizedExpr.length() && minimizedExpr[i] == ' ' && minimizedExpr[i+1] == '+' && minimizedExpr[i+2] == ' ') {
+            terms.push_back(temp);
+            temp = "";
+            i += 2;
+        } else {
+            temp += minimizedExpr[i];
+        }
+    }
+    if (!temp.empty()) terms.push_back(temp);
+
+    string verilog = "";
+    verilog += "module boolean_func (\n  input ";
+    for (int i = 0; i < numVars; i++) {
+        verilog += string(1, 'A' + i) + (i == numVars - 1 ? "" : ", ");
+    }
+    verilog += ",\n  output F\n);\n\n";
+
+    // Declare wires for inverted inputs 
+    for (int i = 0; i < numVars; i++) {
+        verilog += "  wire " + string(1, 'A' + i) + "_not;\n";
+        verilog += "  not n" + to_string(i) + " (" + string(1, 'A' + i) + "_not, " + string(1, 'A' + i) + ");\n";
+    }
+    verilog += "\n";
+
+    // Declare wires for each AND product term
+    vector<string> termWires;
+    for (size_t t = 0; t < terms.size(); t++) {
+        string tWire = "term_" + to_string(t);
+        termWires.push_back(tWire);
+        verilog += "  wire " + tWire + ";\n";
+
+        // Parse individual variables inside the product term
+        vector<string> literals;
+        string lit = "";
+        for (size_t k = 0; k < terms[t].length(); k++) {
+            if (terms[t][k] == ' ') {
+                if (!lit.empty()) { literals.push_back(lit); lit = ""; }
+            } else {
+                lit += terms[t][k];
+            }
+        }
+        if (!lit.empty()) literals.push_back(lit);
+
+        verilog += "  and a" + to_string(t) + " (" + tWire;
+        for (const auto& l : literals) {
+            if (l.length() > 1 && l[1] == '\'') {
+                verilog += ", " + string(1, l[0]) + "_not";
+            } else {
+                verilog += ", " + l;
+            }
+        }
+        verilog += ");\n";
+    }
+    verilog += "\n";
+
+    // Final OR gate combining all product terms to output F
+    if (terms.size() == 1) {
+        verilog += "  assign F = " + termWires[0] + ";\n";
+    } else {
+        verilog += "  or final_or (F";
+        for (const auto& tw : termWires) {
+            verilog += ", " + tw;
+        }
+        verilog += ");\n";
+    }
+
+    verilog += "endmodule\n";
+    return verilog;
+}
