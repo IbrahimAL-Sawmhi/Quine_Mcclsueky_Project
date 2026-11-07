@@ -14,13 +14,14 @@ string intToBinary (int num, int numVars);
 string termToBooleanExpression(const string& bits);
 vector<string> getMinimizedExpressions(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins);
 string convertToNand(const string& minimizedExpr);
-string generateVerilogCode(const string& minimizedExpr, int numVars);
 
 //Here we will caclulate how many ones we have in the string
 int countAllOnes (const string& bitStr);
 
 // This function will check if the two bit strings differe by exaclty 1 bit position 
 bool adjDifferenceOne (const string& str1, const string& str2, string& combinedStr);
+
+string generateVerilogCode(const string& minimizedExpr, int numVars);
 
 vector<Term> generatePrimeImplicants( const vector<int>& minterms,const vector<int>& dontCares, int numVars);
 

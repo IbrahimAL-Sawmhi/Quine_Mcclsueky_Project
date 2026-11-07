@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
         return 1;
     }
     inputFile.close();  
-    if (numVars <= 0 || numVars > 20)   {       // Ibrahim : max number of terms is 2^20 (fixed)
+    if (numVars <= 0 || numVars > 20)   {       // max number of terms is 2^10 
         cerr << "Error: Number of Variables out of range." << endl;
         return 1;       // Anas: checking number of variables.
     }   
@@ -89,9 +89,17 @@ int main(int argc, char* argv[])
     cout << "Number of Variables : " << numVars << endl;
     cout << "The type : " << (termType == 'M' ? "Maxterms (M)" : "Minterms (m)") << endl;
     cout << "Terms     : ";
+    
+    set<int> ordered_terms;
+
     for(size_t i = 0; i< terms.size(); i++)
     {
-        cout << termType << terms[i] << " ";
+        ordered_terms.insert(terms.at(i));
+    }
+
+    for (int term : ordered_terms)
+    {
+        cout << termType << term << " ";
     }
     cout << endl;
     
