@@ -178,5 +178,15 @@ int main(int argc, char* argv[])
 
     return 0;
     
+
+    vector<string> solutions = getMinimizedExpressions(pis, ePis, uncovered);
+
+    cout << "\n Minimized Boolean Expression(s):" << endl;
+    for (size_t i = 0; i < solutions.size(); i++)
+        cout << "  Solution " << i + 1 << ": F = " << solutions[i] << endl;
+    
+    cout << "\n NAND-Only Version(s):" << endl;
+    for (size_t i = 0; i < solutions.size(); i++)
+        cout << "  Solution " << i + 1 << ": F = " << convertToNand(solutions[i]) << endl;
     return 0;
 }

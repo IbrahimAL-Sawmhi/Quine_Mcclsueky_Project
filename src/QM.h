@@ -25,3 +25,4 @@ vector<Term> generatePrimeImplicants( const vector<int>& minterms,const vector<i
 
 vector<Term> EssentialPI (const vector <Term>& primeImplicants, const vector<int>& minterms, vector<int>& uncoveredMins);
 
+string convertToNand(const string& minimizedExpr);
