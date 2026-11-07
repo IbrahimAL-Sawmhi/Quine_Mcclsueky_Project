@@ -248,56 +248,111 @@ string termToBooleanExpression(const string& bits)
     return expr.empty() ? "1" : expr;
 }
 
-// finds all the uncovered elements and returns the final minimized version
-string getMinimizedExpression(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins)
+// finds all minimized solutions by checking subsets of PIs that cover remaining minterms
+vector<string> getMinimizedExpressions(const vector<Term>& primeImplicants, const vector<Term>& ePI, const vector<int>& uncoveredMins)
 {
-    vector<Term> finalTerms = ePI;
+    vector<string> results;
     
-    vector<int> remainingMins = uncoveredMins;
+    // if essential prime implicamts (EPIs) already cover everything, return the single expression formed by EPIs
+    if (uncoveredMins.empty()) {
+        string expr = "";
+        for (size_t i = 0; i < ePI.size(); i++) {
+            expr += termToBooleanExpression(ePI[i].bit_string);
+            if (i < ePI.size() - 1) expr += " + ";
+        }
+        results.push_back(expr.empty() ? "1" : expr);
+        return results;
+    }
 
-    // pick remaining prime implicants that cover the highest number of uncovered minterms
-    while (!remainingMins.empty()) {
-        Term bestPI;
-        int maxCovered = -1;
+    //  collect all PIs that are NOT already in EPIs
+    vector<Term> candidatePIs;
+    for (const auto& pi : primeImplicants) {
+        bool isEpi = false;
+        for (const auto& epi : ePI) {
+            if (pi.bit_string == epi.bit_string) {
+                isEpi = true;
+                break;
+            }
+        }
+        if (!isEpi) {
+            candidatePIs.push_back(pi);
+        }
+    }
 
-        for (const auto& pi : primeImplicants) {
-            int currentCoveredCount = 0;
-            for (int m : pi.covered_terms) {
-                if (find(remainingMins.begin(), remainingMins.end(), m) != remainingMins.end()) {
-                    currentCoveredCount++;
+    auto coversAll = [&](const vector<Term>& subset) {
+        set<int> covered;
+        for (const auto& term : ePI) {
+            for (int m : term.covered_terms) covered.insert(m);
+        }
+        for (const auto& term : subset) {
+            for (int m : term.covered_terms) covered.insert(m);
+        }
+        for (int m : uncoveredMins) {
+            if (covered.find(m) == covered.end()) return false;
+        }
+        return true;
+    };
+
+    // Find minimal subsets by checking combinations starting from size 1 upwards
+    vector<vector<Term>> validMinimalSubsets;
+    int n = candidatePIs.size();
+    bool found = false;
+
+    for (int k = 1; k <= n && !found; k++) {
+        string bitmask(k, 1);
+        bitmask.resize(n, 0);
+        
+        do {
+            vector<Term> currentSubset;
+            for (int i = 0; i < n; ++i) {
+                if (bitmask[i]) {
+                    currentSubset.push_back(candidatePIs[i]);
                 }
             }
-
-            if (currentCoveredCount > maxCovered) {
-                maxCovered = currentCoveredCount;
-                bestPI = pi;
+            if (coversAll(currentSubset)) {
+                validMinimalSubsets.push_back(currentSubset);
+                found = true;
             }
-        }
-
-        // break to prevent infinite loops if the minterms can't be covered by the prime implicants
-        if (maxCovered <= 0) break;
-
-        finalTerms.push_back(bestPI);
-
-        vector<int> stillRemaining;
-        for (int m : remainingMins) {
-            if (bestPI.covered_terms.find(m) == bestPI.covered_terms.end()) {
-                stillRemaining.push_back(m);
-            }
-        }
-        remainingMins = stillRemaining;
+        } while (prev_permutation(bitmask.begin(), bitmask.end()));
     }
 
-    // combine all terms into a final sum of products expression
-    string finalExpression = "";
-    for (size_t i = 0; i < finalTerms.size(); i++) {
-        finalExpression += termToBooleanExpression(finalTerms[i].bit_string);
-        if (i < finalTerms.size() - 1) {
-            finalExpression += " + ";
+    if (validMinimalSubsets.empty()) {
+        vector<Term> combined = ePI;
+        string expr = "";
+        for (size_t i = 0; i < combined.size(); i++) {
+            expr += termToBooleanExpression(combined[i].bit_string);
+            if (i < combined.size() - 1) expr += " + ";
         }
+        results.push_back(expr.empty() ? "0" : expr);
+        return results;
     }
 
-    return finalExpression.empty() ? "0" : finalExpression;
+    // Convert each valid minimal subset into an expression string, ensuring no duplicates
+    set<string> uniqueExprs;
+    for (const auto& subset : validMinimalSubsets) {
+        vector<Term> finalTerms = ePI;
+        finalTerms.insert(finalTerms.end(), subset.begin(), subset.end());
+        
+        // Sort terms for consistent ordering
+        sort(finalTerms.begin(), finalTerms.end(), [](const Term& a, const Term& b) {
+            return a.bit_string < b.bit_string;
+        });
+
+        string expr = "";
+        for (size_t i = 0; i < finalTerms.size(); i++) {
+            expr += termToBooleanExpression(finalTerms[i].bit_string);
+            if (i < finalTerms.size() - 1) {
+                expr += " + ";
+            }
+        }
+        uniqueExprs.insert(expr);
+    }
+
+    for (const string& e : uniqueExprs) {
+        results.push_back(e);
+    }
+
+    return results;
 }
 
 string convertToNand(const string& minimizedExpr) // converts the minimized sum of products expression into a NAND version
