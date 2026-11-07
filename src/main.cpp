@@ -172,3 +172,13 @@ int main(int argc, char* argv[])
     
     return 0;
 }
+
+// Generate Verilog Module using Primitives
+cout << "\n--------------------------------------------------" << endl;
+    cout << " [Bonus] Verilog Module (Using Primitives): " << endl;
+    cout << "--------------------------------------------------" << endl;
+    if (!minimizedExprs.empty()) {
+        string verilogCode = generateVerilogCode(minimizedExprs[0], numVars);
+        cout << verilogCode;
+    }
+    cout << "==================================================" << endl;
