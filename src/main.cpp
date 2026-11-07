@@ -145,20 +145,30 @@ int main(int argc, char* argv[])
         cout << endl;
     }
 
-    // phase 3: Getting the minimized Boolean expression
-    string minimizedExpr = getMinimizedExpression(pis, ePis, uncovered);
-    cout << "\n--------------------------------------------------" << endl;
-    cout << " Minimized Boolean Expression: " << endl;
-    cout << "--------------------------------------------------" << endl;
-    cout << "  F = " << minimizedExpr << endl;
+        // phase 3: Getting the minimized Boolean expressions
+    vector<string> solutions = getMinimizedExpressions(pis, ePis, uncovered);
 
-    // phase 4: Convert to NAND-only version
-    string nandExpr = convertToNand(minimizedExpr);
     cout << "\n--------------------------------------------------" << endl;
-    cout << " NAND-Only Version: " << endl;
+    cout << " Minimized Boolean Expression(s): " << endl;
     cout << "--------------------------------------------------" << endl;
-    cout << "  F = " << nandExpr << endl;
+    for (size_t i = 0; i < solutions.size(); i++) {
+        if (solutions.size() > 1) cout << "  Solution " << (i + 1) << ": ";
+        else cout << "  ";
+        cout << "F = " << solutions[i] << endl;
+    }
+
+    // phase 4: Convert each solution to NAND-only version
+    cout << "\n--------------------------------------------------" << endl;
+    cout << " NAND-Only Version(s): " << endl;
+    cout << "--------------------------------------------------" << endl;
+    for (size_t i = 0; i < solutions.size(); i++) {
+        if (solutions.size() > 1) cout << "  Solution " << (i + 1) << ": ";
+        else cout << "  ";
+        cout << "F = " << convertToNand(solutions[i]) << endl;
+    }
     cout << "==================================================" << endl;
+
+    return 0;
     
     return 0;
 }
