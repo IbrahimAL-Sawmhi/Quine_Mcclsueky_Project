@@ -12,11 +12,10 @@
 This application implements the **Quine-McCluskey (QM) algorithm** in C/C++ to minimize Boolean functions with up to **20 input variables**. The program parses function specifications from a 3-line input text file, validates input boundaries and syntax, generates Prime Implicants (PIs) and Essential Prime Implicants (EPIs), solves the PI table for minimal Sum-of-Products (SOP) expressions, converts the output to NAND-only logic, and generates corresponding Verilog structural modules using Verilog gate primitives.
 
 ---
-
-## Implementation Progress & Milestone Status
+### Implementation Progress & Milestone Status
 
 - [x] **Repo Setup & README:** Canvas group registered and initial repository initialized.
-- [x] **Test Circuits:** Created 5 original test circuits under `tests/` (`test1.txt` through `test5.txt`).
+- [x] **Test Circuits:** Created original test circuits under `tests/` (`test1.txt` and onward).
 - [x] **Development Evidence & Parsing Pipeline:**
   - [x] Robust 3-line input file reader (`parseFileInput`).
   - [x] Syntax validation and minterm/maxterm prefix checking (`parseLine`).
@@ -24,14 +23,14 @@ This application implements the **Quine-McCluskey (QM) algorithm** in C/C++ to m
   - [x] Non-overlap validation between minterms and don't-care terms (`validateNoOverlap`).
   - [x] Integrated command-line entry point in `src/main.cpp`.
 - [x] **Semi-Functional QM Implementation (Oct 28th - 30% Target):**
-  - [x] Hamming weight grouping and bit-wise combining engine (`src/qm.h` / `src/qm.cpp`).
+  - [x] Hamming weight grouping and bit-wise combining engine (`src/QM.h` / `src/QM.cpp`).
   - [x] Prime Implicant (PI) generation and binary string extraction.
   - [x] Essential Prime Implicant (EPI) table reduction.
 - [ ] **Full Minimizer & Extras (Nov 7th Target):**
   - [x] Minimal SOP solution finder.
-  - [ ] NAND-only logic conversion.
-  - [ ] Verilog structural module generator using primitives (`nand`, `and`, `or`, `not`).
-  - [ ] Complete final PDF report and interview preparation.
+  - [x] NAND-only logic conversion.
+  - [x] Verilog structural module generator using primitives (`nand`, `and`, `or`, `not`, `buf`).
+  - [x] Complete final PDF report and interview preparation.
 
 ---
 
@@ -82,8 +81,10 @@ Run the executable against any test file in tests/:
 6. Duplicate Checking: Rejects inputs with duplicate indices.
 7. Overlap Prevention: Guarantees minterms and don't-cares do not share identical term numbers.
 
-## Team Contribution
+### Team Contribution
+
 | Member | Assigned Component / Contribution |
-| :--- | :--- |
-| **Ibrahim Nasser Al-Sawmhi** | Creating the 5 test files, building parts of the Command-Line Interface (`main.cpp`), QM.cpp and QM.h functions|
-| **Anas Hussein Babutain** | File Parser & Input Validation Engine (`parser.h`, `parser.cpp`) |
+|---|---|
+| Ibrahim Nasser Al-Sawmhi |building parts of the (`main.cpp`), Prime Implicant generation, Essential Prime Implicant detection, helper functions (`intToBinary`, `countAllOnes`, `adjDifferenceOne`) in `QM.cpp`/`QM.h`  |
+| Anas Hussein Babutain | File Parser & Input Validation Engine (`parser.h`, `parser.cpp`), doing test files  |
+| Abdallah Al_Shemy | Minimizer (minimal SOP solution finder), NAND-only conversion, Boolean expression generation, Verilog module generator |
